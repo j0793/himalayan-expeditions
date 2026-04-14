@@ -1,7 +1,8 @@
 import csv
 from pathlib import Path
 
-csv_folder = Path(r'C:\Users\Ricar\OneDrive - Miami Dade College\CAP2761C Intermidiate Analitics\FINAL PROJECT\Himalayan+Expeditions')
+csv_folder = Path(r'C:\Users\julia\Desktop\himalayan-expeditions\data\himalayan_sources')
+
 
 def escape_sql(value):
     if value is None or str(value).strip() == '':
@@ -55,7 +56,7 @@ def csv_to_sql_inserts_batched(csv_file, table_name, batch_size=1000):
     return batches
 
 # Generate batched SQL files
-output_project = csv_folder.parent
+output_project = Path(r'C:\Users\julia\Desktop\himalayan-expeditions\sql')
 
 for table_file, table_name in [
     ('peaks.csv', 'peaks'),
