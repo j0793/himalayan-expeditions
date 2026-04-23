@@ -1,34 +1,22 @@
-﻿-- ═══════════════════════════════════════════════════════════════════════════════
--- STORYTELLING PHASE: BLOCK 3 - THE EVEREST EFFECT
--- ═══════════════════════════════════════════════════════════════════════════════
--- THEME: "Commercialization & Mass Tourism" - How the mountains changed
--- PURPOSE: Show the transformation from elite climbing to mass-market adventure
--- ═══════════════════════════════════════════════════════════════════════════════
+﻿/*
+Storytelling part 3: Everest effect
+-We can clearly see the commercializing of everest climbing.
+-Changed to mass-market venture eventually.
+*/
 
 USE Final_Project;
 GO
 
--- ─────────────────────────────────────────────────────────────────────────────
--- QUERY 9: TEAM SIZE EXPLOSION - CLIMBING GETS BIGGER EACH ERA
--- ─────────────────────────────────────────────────────────────────────────────
--- STORYTELLING CONTEXT:
---   Narrative pivot from human stories to systemic transformation
---   "What changed in mountaineering? Why are mountains crowded now?"
---
--- RESEARCH QUESTION:
---   Has the average expedition size grown over time?
---   Do we have measurable data showing the shift from small teams to large ones?
---   When did this transformation occur?
---
--- T-SQL TECHNIQUES USED:
---   ✓ CASE statements for era grouping
---   ✓ Time-series aggregation (GROUP BY era)
---   ✓ Multiple aggregates (COUNT, AVG)
---
--- EXPECTED INSIGHT:
---   Sharp growth curve showing 1960s: avg team size 6, by 2010s: avg team size 5+
---   Growth in total expeditions (235 → 4,588)
--- ─────────────────────────────────────────────────────────────────────────────
+/*
+Query 9: Team Size Growth
+
+We can see a clear before and after effect on people who were mountaneers.
+The data spans over a century, we can see the growth here, not just a trend.
+-Expedition count is very interesting here, goes from a handful to almost 100 every year.
+-The vibe shifted from rare achievement to a commercialized thing to do on vacations.
+-As crowds grew, individual teams didn't grow though. People wanted to stay close and huddle.
+
+*/
 
 SELECT
     CASE 
@@ -40,6 +28,15 @@ SELECT
         WHEN CAST(e.year AS INT) BETWEEN 2000 AND 2009 THEN '2000s'
         WHEN CAST(e.year AS INT) >= 2010 THEN '2010s+'
     END AS Era,
+    CASE 
+        WHEN CAST(e.year AS INT) < 1960 THEN 1
+        WHEN CAST(e.year AS INT) BETWEEN 1960 AND 1969 THEN 2
+        WHEN CAST(e.year AS INT) BETWEEN 1970 AND 1979 THEN 3
+        WHEN CAST(e.year AS INT) BETWEEN 1980 AND 1989 THEN 4
+        WHEN CAST(e.year AS INT) BETWEEN 1990 AND 1999 THEN 5
+        WHEN CAST(e.year AS INT) BETWEEN 2000 AND 2009 THEN 6
+        WHEN CAST(e.year AS INT) >= 2010 THEN 7
+    END AS SortOrder,
     COUNT(DISTINCT e.expid) AS Expeditions,
     CAST(AVG(CAST(e.totmembers AS INT)) AS DECIMAL(10,2)) AS AvgTeamSize
 FROM exped e
@@ -52,32 +49,28 @@ GROUP BY
         WHEN CAST(e.year AS INT) BETWEEN 1990 AND 1999 THEN '1990s'
         WHEN CAST(e.year AS INT) BETWEEN 2000 AND 2009 THEN '2000s'
         WHEN CAST(e.year AS INT) >= 2010 THEN '2010s+'
-    END;
+    END,
+    CASE 
+        WHEN CAST(e.year AS INT) < 1960 THEN 1
+        WHEN CAST(e.year AS INT) BETWEEN 1960 AND 1969 THEN 2
+        WHEN CAST(e.year AS INT) BETWEEN 1970 AND 1979 THEN 3
+        WHEN CAST(e.year AS INT) BETWEEN 1980 AND 1989 THEN 4
+        WHEN CAST(e.year AS INT) BETWEEN 1990 AND 1999 THEN 5
+        WHEN CAST(e.year AS INT) BETWEEN 2000 AND 2009 THEN 6
+        WHEN CAST(e.year AS INT) >= 2010 THEN 7
+    END
+ORDER BY SortOrder;
 
-GO
+/*
+Query 10: Most Popular Peaks:
 
--- ─────────────────────────────────────────────────────────────────────────────
--- QUERY 10: MOST POPULAR PEAKS - WHICH MOUNTAINS ATTRACT EXPEDITIONS?
--- ─────────────────────────────────────────────────────────────────────────────
--- STORYTELLING CONTEXT:
---   Showing which peaks have become "trophy climbs" in the modern era
---   Everest dominates, but other accessible peaks are also popular
---
--- RESEARCH QUESTION:
---   Which peaks receive the most expedition attempts?
---   Are we seeing concentration on specific peaks or diversification?
---   Which peaks are most commercialized?
---
--- T-SQL TECHNIQUES USED:
---   ✓ JOINs (exped → peaks)
---   ✓ GROUP BY with COUNT aggregates
---   ✓ ORDER BY for ranking
---   ✓ TOP filtering
---
--- EXPECTED INSIGHT:
---   Everest leads with 2,344 expeditions
---   Top 15 peaks account for significant portion of all climbing activity
--- ─────────────────────────────────────────────────────────────────────────────
+-A small handful of peaks absorb most of the Himalayan climbing activities.
+-You can see that this basically became an industry for profit eventually.
+-Theres a trend: peaks get famous, fame attracts people who want money, then infrastructure is built around the profiting of climbing.
+-People treat these as "trophy climbs" to put on their wall or facebook.
+The JOIN here is merging exepition records with geographic data.
+
+*/
 
 SELECT TOP 15
     p.pkname,
@@ -89,44 +82,33 @@ ORDER BY COUNT(DISTINCT e.expid) DESC;
 
 GO
 
--- ─────────────────────────────────────────────────────────────────────────────
--- QUERY 11: EVEREST CASE STUDY - YEAR-BY-YEAR GROWTH SINCE 1921
--- ─────────────────────────────────────────────────────────────────────────────
--- STORYTELLING CONTEXT:
---   Zooming in on the most iconic mountain: Everest as poster child for change
---   Tracking the explosive growth from a few expeditions to 100+ per year
+/*
+Query 11: Growth over the years
+We can see the 4 eras, the pre-1960 silence, the post-summit years, and then the gradual uptick to massive growth.
 --
--- RESEARCH QUESTION:
---   How have Everest expeditions grown year by year since first attempts?
---   Can we identify key inflection points in commercialization?
---   When did mass tourism on Everest begin?
---
--- T-SQL TECHNIQUES USED:
---   ✓ Filtering (WHERE peak = 'Everest')
---   ✓ Time-series data (GROUP BY year)
---   ✓ JOINs (exped → peaks)
---   ✓ Ordering for chronological view
---
--- EXPECTED INSIGHT:
---   1921-1952: 1-2 expeditions per year (elite climbing era)
---   1953-1975: 1-5 expeditions per year (post-1953 summit)
---   1980-1995: Growing expeditions (5-40 per year)
---   2000+: Explosive growth (50-100+ expeditions per year)
--- ─────────────────────────────────────────────────────────────────────────────
+Questions:
+- How have Everest expeditions grown year by year since first attempts?
+- Can we identify key inflection points in commercialization?
+- When did mass tourism on Everest begin?
+
+INSIGHT:
+- 1921-1952: 1-2 expeditions per year (elite climbing era)
+- 1953-1975: 1-5 expeditions per year (post-1953 summit)
+- 1980-1995: Growing expeditions (5-40 per year)
+- 2000+: Explosive growth (50-100+ expeditions per year)
+*/
 
 SELECT 
-    CAST(e.year AS INT) AS Year,
+    CAST(e.year AS DATE) AS Year,
     COUNT(DISTINCT e.expid) AS Expeditions
 FROM exped e
     INNER JOIN peaks p ON e.peakid = p.peakid
 WHERE p.pkname = 'Everest'
-GROUP BY CAST(e.year AS INT)
-ORDER BY CAST(e.year AS INT);
+GROUP BY CAST(e.year AS DATE)
+ORDER BY CAST(e.year AS DATE);
 
 GO
 
--- ═══════════════════════════════════════════════════════════════════════════════
--- END BLOCK 3: THE EVEREST EFFECT
--- These 3 queries show a dramatic transformation narrative: from exclusive elite
--- pursuit to mass-market industry, with quantifiable before/after data
--- ═══════════════════════════════════════════════════════════════════════════════
+/*
+These 3 queries show a dramatic transformation narrative: from exclusive  pursuit to mass-market industry, with quantifiable before/after data
+*/
